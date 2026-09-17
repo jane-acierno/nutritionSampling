@@ -52,6 +52,7 @@ var jsPsychSelectionLearning = (function (jspsych) {
 				</div>` +
 				`<div id="trial-presentation-space" class="popup"></div><div id="overlay"></div>` +
 				`<div id="prompt-container"></div>` +
+				`<div id="jspsych-selection-advance-btngroup" class="center-content" style="text-align: center; margin: 10px 0;"></div>` +
 				`<div class="grid-container-wrapper">
 					<div class="grid-container" id="avatar-grid"></div>
 				</div>`;
@@ -107,17 +108,16 @@ if (trial.isTrueStatement) {
 			combinedTrustArray = shuffleArray(combinedTrustArray); // shuffle again to increase randomness :)
 
 			// define trustworthy and untrustworthy labels
-			// JANE note: are these what we want to go with?
 			const untrustworthyLabels = [
-				'Chiropractor', 'Naturopath', 'Homeopath', 'Herbalist', 'Osteopath',
-				'Acupuncturist', 'Reiki practitioner', 'Kinesiologist',
-				'Hypnotherapist', 'Sound healer'
+				'Fitness influencer', 'Wellness influencer', 'Lifestyle influencer', 'Nutrition influencer',
+				'Health coach', 'Food blogger', 'Placeholder disreputable 1', 'Placeholder disreputable 2',
+				'Placeholder disreputable 3', 'Placeholder disreputable 4'
 			];
 			
 			const trustworthyLabels = [
-				'Primary care physician', 'Urgent care doctor', 'Nurse', 'Pharmacist',
-				'Family medicine physician', 'Pediatrician', 'Emergency medicine doctor', 'Immunologist',
-				'Surgeon', 'Physician assistant'
+				'Dietician', 'Nutritionist', 'Primary care physician', 'Pediatrician',
+				'Family medicine physician', 'Physician assistant', 'Nurse', 'Nutrition researcher',
+				'Professor of nutrition science', 'Placeholder reputable 1'
 			];
 			
 			// create a random array of labels, 50 trustworthy and 50 untrustworthy
@@ -177,6 +177,9 @@ if (trial.isTrueStatement) {
 			// belief ratings collected after each avatar click
 			let clickBeliefRatings = [];
 
+			// tracks whether the participant chose to skip sampling entirely
+			let skippedSampling = false;
+
 			let targetArrayTrustworthy = selectionRatingsDict['trustworthy'];
 			let targetArrayUntrustworthy = selectionRatingsDict['untrustworthy'];
 
@@ -189,12 +192,15 @@ if (trial.isTrueStatement) {
 				}
 			};
 
-			var advanceButton = `<button class="jspsych-btn"><i class='fa-solid fa-circle-check' style='color: green'></i>&nbsp;&nbsp;I'm all done</button>`
+			// "Skip sampling" option: lets the participant move on without viewing any
+			// health providers' opinions at all. Only available before a first avatar is selected.
+			var advanceButton = `<button class="jspsych-btn"><i class='fa-solid fa-forward'></i>&nbsp;&nbsp;Skip sampling</button>`
 			$('#jspsych-selection-advance-btngroup').append(
 				$(advanceButton).attr('id', 'jspsych-selection-advance-btn')
-					.data('choice', 1)
 					.addClass('jspsych-selection-advance-btn')
 					.on('click', function (e) {
+						skippedSampling = true;
+						$('#jspsych-selection-advance-btngroup').empty();
 						endTrial();
 					})
 			);
@@ -500,6 +506,9 @@ if (trial.isTrueStatement) {
 							currentIndex = avatarNumberArray.indexOf(currentSelection);
 							Trustworthiness = combinedTrustArray[currentIndex];
 							avatarTrustworthiness.push(Trustworthiness);
+
+							// once sampling has begun, the "skip sampling" option no longer applies
+							$('#jspsych-selection-advance-btngroup').empty();
 			
 							// <!-- Find positional index of the avatar --> //
 	
@@ -577,7 +586,8 @@ if (trial.isTrueStatement) {
 				  "avatar_professions": avatarLabels.join(','), // collect profession information
 				  "click_rt_array": clickRtArray.join(','),
 				  "view_rt_array": viewRtArray.join(','),
-				  "task_duration": taskDuration
+				  "task_duration": taskDuration,
+				  "skipped_sampling": skippedSampling // true if the participant skipped sampling entirely
 				};
 				// console.log("Ending trial with data:", trial_data); // Comment this back in for debugging
 				jsPsych.finishTrial(trial_data);

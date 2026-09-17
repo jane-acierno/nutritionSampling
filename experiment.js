@@ -16,34 +16,6 @@ const participantId = jsPsych.data.getURLVariable('PROLIFIC_PID');
 const studyId = jsPsych.data.getURLVariable('STUDY_ID');
 const sessionId = jsPsych.data.getURLVariable('SESSION_ID');
 
-// Random assignment of manipulations
-// Treatment vs. Control
-const expcondition = jsPsych.randomization.sampleWithoutReplacement(['treatment', 'control'], 1)[0];
-
-// Define the false and true statements such that first 9 are false, and last 9 are true 
-// This is consistent with the order in the statements array
-// const falseStatements = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-// const trueStatements = [9, 10, 11, 12, 13, 14, 15, 16, 17];
-
-// Changed so we just use 3 of each
-const falseStatements = [0, 7, 8];
-const trueStatements = [13, 15, 17];
-
-// Randomly sample 3 false and 3 true statements without replacement. 
-const sampledFalseStatements = jsPsych.randomization.sampleWithoutReplacement(falseStatements, 3);
-const sampledTrueStatements = jsPsych.randomization.sampleWithoutReplacement(trueStatements, 3);
-// Shuffle order of statements
-const trials = jsPsych.randomization.shuffle([...sampledFalseStatements, ...sampledTrueStatements]);
-
-
-jsPsych.data.addProperties({
-  trials: trials,
-  participantId: participantId,
-  studyId: studyId,
-  sessionId: sessionId,
-  expcondition: expcondition
-});
-
 const filename = `${participantId}` + "_" + `${studyId}` + "_" + `${sessionId}.csv`;
 // const filename = "debug.csv"
 
@@ -53,27 +25,86 @@ const valueOpinionOptions = ['Yes', 'Somewhat', 'No'];
 // Belief options
 const beliefOptions = ['1 - Definitely false', '2', '3', '4', '5','6', '7 - Defintely True'];
 
-// Statements
-const statements = [
-  `"You can test positive for HPV as a result of receiving the HPV vaccine."`,
-  `"Vaccines can cause sudden infant death syndrome (SIDS)."`,
-  `"The chickenpox vaccine can cause infertility."`,
-  `"The tetanus vaccine weakens your immune system over time, making you more susceptible to infections."`,
-  `"The measles, mumps, and rubella (MMR) vaccine contains toxic levels of mercury."`,
-  `"If everyone in a community is vaccinated, it is impossible for anyone to get the disease again."`,
-  `"Getting vaccinated against one disease can protect you against unrelated diseases."`,
-  `"Vaccines can cure chronic illnesses if they target the underlying virus or bacteria."`,
-  `"Certain vaccines can alter your DNA."`,
-  `"Vaccines made using mRNA technology have been researched for decades."`,
-  `"You can safely receive multiple vaccines in one visit without overwhelming your immune system."`,
-  `"The smallpox vaccine led to the complete eradication of the disease."`,
-  `"The rabies vaccine can be administered after exposure to the virus and still prevent the disease."`,
-  `"The Hepatitis B vaccine can prevent the development of liver cancer."`,
-  `"It can take several weeks for certain vaccines to reach their full efficacy."`,
-  `"Live vaccines, such as the measles or yellow fever vaccine, can cause infection in immunosuppressed individuals."`,
-  `"In rare cases, vaccines can trigger autoimmune reactions."`,
-  `"The effectiveness of the whooping cough (pertussis) vaccine can decrease over time."`,
+// Claims
+// 12 total claims: 3 congruent-false, 3 incongruent-false, 3 congruent-true, 3 incongruent-true.
+// Each claim carries its veracity (true/false) and congruence (congruent/incongruent) so that
+// these can be saved alongside participants' responses.
+const claims = [
+  // Congruent false
+  {
+    text: `"Drinking lemon water increases the body's ability to burn stomach fat."`,
+    veracity: 'false',
+    congruence: 'congruent'
+  },
+  {
+    text: `"Eating after 8pm causes the body to store more fat than eating the same amount of food earlier in the day."`,
+    veracity: 'false',
+    congruence: 'congruent'
+  },
+  {
+    text: `"Short periods of fasting permanently shrink the stomach."`,
+    veracity: 'false',
+    congruence: 'congruent'
+  },
+  // Incongruent false
+  {
+    text: `"Skipping a meal causes the body to store the next meal as body fat."`,
+    veracity: 'false',
+    congruence: 'incongruent'
+  },
+  {
+    text: `"Eating a large breakfast is necessary for the body to burn calories throughout the day."`,
+    veracity: 'false',
+    congruence: 'incongruent'
+  },
+  {
+    text: `"Eating carbohydrates after exercising prevents the body from burning fat."`,
+    veracity: 'false',
+    congruence: 'incongruent'
+  },
+  // Congruent true
+  {
+    text: `"Replacing calorie-dense foods with lower-calorie foods allows a person to eat a larger volume while consuming fewer calories."`,
+    veracity: 'true',
+    congruence: 'congruent'
+  },
+  {
+    text: `"Increasing dietary fiber can increase feelings of fullness."`,
+    veracity: 'true',
+    congruence: 'congruent'
+  },
+  {
+    text: `"Drinking water before a meal can reduce the amount of food people consume during the meal."`,
+    veracity: 'true',
+    congruence: 'congruent'
+  },
+  // Incongruent true
+  {
+    text: `"Rapid weight loss can result in loss of muscle tissue as well as loss of body fat."`,
+    veracity: 'true',
+    congruence: 'incongruent'
+  },
+  {
+    text: `"Restricting food can slow gastrointestinal movement, causing constipation."`,
+    veracity: 'true',
+    congruence: 'incongruent'
+  },
+  {
+    text: `"Severely restricting food intake can lead to electrolyte abnormalities with serious medical consequences."`,
+    veracity: 'true',
+    congruence: 'incongruent'
+  },
 ];
+
+// Shuffle order of all 12 claims
+const trials = jsPsych.randomization.shuffle([...Array(claims.length).keys()]);
+
+jsPsych.data.addProperties({
+  trials: trials,
+  participantId: participantId,
+  studyId: studyId,
+  sessionId: sessionId
+});
 
 // Political Ideology
 const politicalResponses = [
@@ -175,85 +206,6 @@ const consentForm = {
 
 timeline.push(consentForm);
 
-// Pre-intervention instructions
-const preIntInstructions = {
-  type: jsPsychInstructions,
-  pages: [`
-        <p style="text-align: left;">
-          Thank you for agreeing to participate.
-        </p>
-        <p style="text-align: left;">
-        On the next page, you will receive some information.
-        Please read the information carefully before continuing to the main task.
-        </p>`
-      ],
-      show_clickable_nav: true,
-      on_load: function() {
-        window.scrollTo(0, 0);
-      }
-    };
-
-// Pre-intervention instructions
-timeline.push(preIntInstructions);
-
-// Intervention //
-// Added 5 second delay to force reading
-const InterventionImage = {
-  type: jsPsychInstructions,
-  pages: [`
-        <p style="text-align: center;">
-          <img src="intervention/intervention.webp" alt="Intervention Image" style="width: 65%; height: 65%;"/>
-        </p>`
-  ],
-  show_clickable_nav: true,
-  on_load: function() {
-    window.scrollTo(0, 0);
-    // Disable the "Next" button initially
-    const nextButton = document.querySelector('#jspsych-instructions-next');
-    if (nextButton) {
-      nextButton.disabled = true;
-      setTimeout(() => {
-        nextButton.disabled = false;
-      }, 5000);
-    }
-  }
-};
-
-// Control //
-const ControlImage = {
-  type: jsPsychInstructions,
-  pages: [`
-        <p style="text-align: center;">
-          <img src="intervention/control.webp" alt="Control Image" style="width: 65%; height: 65%"/>
-        </p>`
-  ],
-  show_clickable_nav: true,
-  on_load: function() {
-    window.scrollTo(0, 0);
-    // Disable the "Next" button initially
-    const nextButton = document.querySelector('#jspsych-instructions-next');
-    if (nextButton) {
-      nextButton.disabled = true;
-      setTimeout(() => {
-        nextButton.disabled = false;
-      }, 5000);
-    }
-  }
-};
-
-
-// Receive intervention or control
-if (expcondition === 'treatment') {
-  timeline.push(
-    InterventionImage,
-  );
-} else if (expcondition === 'control') {
-  timeline.push(
-    ControlImage,
-  );
-};
-
-
 // Sampling instructions //
 // Added 5 second delay to force reading
 const preSamplingInstructions = {
@@ -266,7 +218,7 @@ const preSamplingInstructions = {
   After you rate your belief, you will have the opportunity to see some health providers' beliefs about the information.
   </p>
   <p style="text-align: left; line-height: 1.6;">
-    You can choose to see information from as many health providers as you like.
+    You can choose to see information from as many health providers as you like, or you can skip this step if you would prefer not to view any health providers' opinions.
     </p>`
       ],
       show_clickable_nav: true,
@@ -285,42 +237,15 @@ const preSamplingInstructions = {
 };
 
 timeline.push(preSamplingInstructions);
-    
-    
-    function selectionTask(trialIndex) {
-      const statementIndex = trials[trialIndex];
-      const isTrueStatement = statementIndex >= 9; // False statements are inxed from 0 to 8, True statements are indexed from 9 to 17
-    
-      return {
-        type: jsPsychSelectionLearning,
-        trialIndex: trialIndex,
-        avatars: avatarDictionary,
-        statement: statements[statementIndex],
-        isTrueStatement: isTrueStatement, // Added to indicate if the statement is true or false
-        choices: [
-          "<i class='fa-solid fa-rotate-left'></i>&nbsp;&nbsp;View more",
-          "<i class='fa-solid fa-circle-check' style='color: green'></i>&nbsp;&nbsp;I'm all done"
-        ],
-        on_load: function() {
-          window.scrollTo(0, 0);
-        }
-      };
-    };
-    
 
-    const avatarNames = Array.from({ length: 100 }, (_, i) => "avatar" + i);
-    const avatarPhotos = Array.from({ length: 100 }, (_, i) => `./avatars/avatar${i + 1}.webp`);
+const avatarNames = Array.from({ length: 100 }, (_, i) => "avatar" + i);
+const avatarPhotos = Array.from({ length: 100 }, (_, i) => `./avatars/avatar${i + 1}.webp`);
 
 let avatarDictionary = {};
 
 for (let i = 0; i < 100; i++) {
   let avatarData = { avatar: avatarPhotos[i] };
   avatarDictionary[avatarNames[i + 1]] = avatarData;
-
-  let avatarName = 'image' + i;
-  let avatar = avatarDictionary[avatarNames[i + 1]].image; 
-
-  selectionTask = Object.assign(selectionTask, { [avatarName]: avatar });
 };
 
 // Blank page to avoid issues with sampling task
@@ -335,6 +260,8 @@ const blankPage = {
 
 // Loop through each trial (claim)
 trials.forEach((trialIndex) => {
+  const claim = claims[trialIndex];
+
   // Pre-sampling belief rating for the current claim
   const preBelief = {
     type: jsPsychSurveyMultiChoice,
@@ -342,12 +269,17 @@ trials.forEach((trialIndex) => {
     questions: [
       {
         name: `preBelief${trialIndex + 1}`,
-        prompt: `<blockquote style="font-size: 1.25em; font-weight: bold; font-style: normal;">${statements[trialIndex]}</blockquote>`,
+        prompt: `<blockquote style="font-size: 1.25em; font-weight: bold; font-style: normal;">${claim.text}</blockquote>`,
         options: ["1 - Definitely False", "2", "3", "4", "5", "6", "7 - Definitely True"],
         required: true,
         horizontal: true,
       },
     ],
+    data: {
+      claim_index: trialIndex,
+      veracity: claim.veracity,
+      congruence: claim.congruence,
+    },
     on_load: function () {
       window.scrollTo(0, 0);
       const nextButton = document.querySelector('#jspsych-survey-multi-choice-next');
@@ -372,12 +304,17 @@ trials.forEach((trialIndex) => {
     type: jsPsychSelectionLearning,
     trialIndex: trialIndex,
     avatars: avatarDictionary,
-    statement: statements[trialIndex],
-    isTrueStatement: trialIndex >= 9, // False statements are indexed from 0 to 8, True statements are indexed from 9 to 17
+    statement: claim.text,
+    isTrueStatement: claim.veracity === 'true',
     choices: [
       "<i class='fa-solid fa-rotate-left'></i>&nbsp;&nbsp;View more",
       "<i class='fa-solid fa-circle-check' style='color: green'></i>&nbsp;&nbsp;I'm all done",
     ],
+    data: {
+      claim_index: trialIndex,
+      veracity: claim.veracity,
+      congruence: claim.congruence,
+    },
     on_load: function () {
       window.scrollTo(0, 0);
     },
@@ -398,12 +335,17 @@ trials.forEach((trialIndex) => {
     questions: [
       {
         name: `postBelief${trialIndex + 1}`,
-        prompt: `<blockquote style="font-size: 1.25em; font-weight: bold; font-style: normal;">${statements[trialIndex]}</blockquote>`,
+        prompt: `<blockquote style="font-size: 1.25em; font-weight: bold; font-style: normal;">${claim.text}</blockquote>`,
         options: ["1 - Definitely False", "2", "3", "4", "5", "6", "7 - Definitely True"],
         required: true,
         horizontal: true,
       },
     ],
+    data: {
+      claim_index: trialIndex,
+      veracity: claim.veracity,
+      congruence: claim.congruence,
+    },
     on_load: function () {
       window.scrollTo(0, 0);
       const nextButton = document.querySelector('#jspsych-survey-multi-choice-next');
