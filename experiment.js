@@ -143,14 +143,19 @@ const consentForm = {
   html: `
     <div style="text-align: left; max-width: 800px; margin: auto;">
       <p>
-        We would like to invite you to take part in an online research project. 
-        The purpose of this research is to investigate how people process health information. 
+        We would like to invite you to take part in an online research project. The purpose of this research is to investigate the impact of trust and expertise online. As part of this research, you will be asked to answer questions about yourself, including evaluating a series of nutrition claims. You will also be asked to tell us your thoughts about a person who gives you information about nutrition.
+      </p>
+      <p>
+        Please note that as these claims pertain to nutrition, they may be triggering to individuals experiencing disordered eating. 
+        You may exit the study at any time if you no longer wish to participate. 
+        If you proceed beyond this page but exit the survey before completing it, we will follow-up with study debriefing information and resources for eating disorder support.
       </p>
       <ul style="list-style-position: outside; padding-left: 20px;">
         <li>You must be at least 18 years old to take part in this research.</li>
-        <li>The study will take approximately 15 minutes to complete.</li>
-        <li>You will be compensated $3 for your participation in the study.</li>
-        <li>The possible risks or discomforts of the study are minimal. You may feel uncomfortable reflecting on and answering some questions.</li>
+        <li>The study will take approximately 20 minutes to complete.</li>
+        <li>You will be compensated $4 for your participation in the study.</li>
+        <li>The possible risks or discomforts of the study primarily include exposure to false and potentially-triggering nutrition content. 
+        You may feel uncomfortable reflecting on and answering some questions.</li>
         <li>There are no direct benefits for participating in the study.</li>
         <li>Your part in this study will be handled in a confidential manner. 
         Only the researchers will know that you participated in this study. 
@@ -174,15 +179,15 @@ const consentForm = {
       </p>
       <p><b>If you do not wish to consent, please exit this website now.</b></p>
       <p>
-        By clicking on the “Consent given” button below you are indicating that you consent to participate in this study. 
+        By clicking on the “I consent” button below you are indicating that you consent to participate in this study. 
         Please print out a copy of this consent screen or download a copy of the consent form for your records.
       </p>
       <p style="text-align: center;">
         <label style="margin-right: 20px;">
-          <input type="radio" name="consent" value="Consent given" required> Consent given
+          <input type="radio" name="consent" value="I consent" required> I consent
         </label>
         <label>
-          <input type="radio" name="consent" value="Consent not given"> Consent not given
+          <input type="radio" name="consent" value="I do not consent"> I do not consent
         </label>
       </p>
     </div>
@@ -193,7 +198,7 @@ const consentForm = {
       alert("You must select an option to proceed.");
       return false; // Prevents moving forward
     }
-    if (response === "Consent not given") {
+    if (response === "I do not consent") {
       jsPsych.endExperiment(
         `<p class="jspsych-center">
           You did not consent to participate in this study.<br>
@@ -435,7 +440,7 @@ const vaxxInt = {
 };
 
 // Post-sampling belief
-timeline.push(vaxxInt);
+// timeline.push(vaxxInt);
 
 // DEMOGRAPHICS //
 const demographicsQuestions = {

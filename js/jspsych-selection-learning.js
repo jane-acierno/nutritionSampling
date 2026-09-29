@@ -110,14 +110,18 @@ if (trial.isTrueStatement) {
 			// define trustworthy and untrustworthy labels
 			const untrustworthyLabels = [
 				'Fitness influencer', 'Wellness influencer', 'Lifestyle influencer', 'Nutrition influencer',
-				'Health coach', 'Food blogger', 'Placeholder disreputable 1', 'Placeholder disreputable 2',
-				'Placeholder disreputable 3', 'Placeholder disreputable 4'
+				'Health coach', 'Food blogger', 
+				// JANE: replace duplicates with four new disreputable sources
+				'Fitness influencer', 'Health coach',
+				'Food blogger', 'Nutrition influencer'
 			];
 			
 			const trustworthyLabels = [
 				'Dietician', 'Nutritionist', 'Primary care physician', 'Pediatrician',
 				'Family medicine physician', 'Physician assistant', 'Nurse', 'Nutrition researcher',
-				'Professor of nutrition science', 'Placeholder reputable 1'
+				'Professor of nutrition science', 
+				// JANE: replace this duplicate with a new reputable source
+				'Dietician'
 			];
 			
 			// create a random array of labels, 50 trustworthy and 50 untrustworthy
